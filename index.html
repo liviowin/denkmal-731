@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denkmal Einheit 731 – 3D und AR</title>
+<meta name="claude:search" content="Interaktives 3D-Modell eines Denkmalentwurfs für die Opfer der Einheit 731 und seines Standorts in Pingfang bei Harbin. Man dreht und zoomt das Modell, schaltet zwischen Denkmal und Standort um und kann das Denkmal per QR-Code in Augmented Reality auf den Tisch stellen. Dunkle, ruhige Gestaltung mit Bronze-Akzent, ähnlich einer Museumsstation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151413;--band:#1e1c1a;--ink:#ece6da;--mute:#a69e90;--line:#34302b;--acc:#c49a5c;--water:#7fb2c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif",Georgia,serif;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 14px}
+h1{font-size:clamp(30px,5vw,50px);font-weight:700}
+.lead{color:var(--mute);max-width:64ch;margin:10px 0 0}
+</style>
+<header class="wrap">
+  <h1>Sie nannten sie Holz. Sie waren Menschen.</h1>
+  <p class="lead">Entwurf eines Denkmals für die mehr als 3000 Opfer der Einheit 731 – auf dem ehemaligen Gelände in Pingfang bei Harbin. Modell drehen, zoomen, die Punkte antippen – oder selbst durch das Denkmal gehen.</p>
+</header>
+
+<style>
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 20%,#3a3631,#181614 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#1a1612;font-weight:600}
+model-viewer{width:100%;height:min(68vh,640px);min-height:380px;background:transparent;--poster-color:transparent;--progress-bar-color:var(--acc)}
+.hs{border:0;background:rgba(21,20,19,.86);color:var(--ink);font:600 13px/1.25 "Noto Sans",sans-serif;padding:6px 10px;border-radius:6px;border-left:3px solid var(--acc);white-space:nowrap;cursor:default;pointer-events:none;transform:translateY(-50%)}
+.hs[data-visible=false]{opacity:.25}
+.arbtn{position:absolute;right:16px;bottom:16px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#1a1612;font-weight:600;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.note{font-size:13px;color:var(--mute);padding:8px 0 14px}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px}
+model-viewer[hidden],#walk[hidden]{display:none!important}
+#walk{position:relative;width:100%;height:min(74vh,700px);min-height:420px;touch-action:none;user-select:none}
+#walk canvas{display:block;width:100%;height:100%;outline:none}
+.wstat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#1a1612;background:rgba(236,230,218,.9);padding:8px 14px;border-radius:6px;font-size:14px}
+.wstat:empty{display:none}
+.whelp{position:absolute;left:12px;top:12px;max-width:min(92%,430px);background:rgba(21,20,19,.82);color:var(--ink);font-size:13px;line-height:1.45;padding:8px 12px;border-radius:6px;pointer-events:none}
+.wgo{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.wgo button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(21,20,19,.82);color:var(--ink);font-size:13px;cursor:pointer;text-align:left}
+.wgo button:hover{background:var(--acc);color:#1a1612}
+.joy{position:absolute;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(21,20,19,.45);border:2px solid rgba(236,230,218,.5);touch-action:none}
+.joy span{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--acc)}
+@media(hover:hover) and (pointer:fine){.joy{display:none}}
+@media(max-width:600px){.wgo{top:auto;bottom:20px;right:12px}.whelp{font-size:12px}}
+</style>
+<section class="stage">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-denkmal" aria-selected="true">Denkmal</button>
+      <button role="tab" id="t-standort" aria-selected="false">Standort Pingfang</button>
+      <button role="tab" id="t-gehen" aria-selected="false">Durch das Denkmal gehen</button>
+    </div>
+  </div>
+  <div id="load">Modell wird geladen …</div>
+  <model-viewer id="mv" src="denkmal.glb" alt="3D-Modell des Denkmals: ein Feld aus über 3000 verkohlten Holzpfosten" camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="35deg 62deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto">
+    <button slot="ar-button" class="arbtn">In AR auf den Tisch stellen</button>
+  </model-viewer>
+  <div id="walk" hidden>
+    <div class="wstat" id="wstat">Begehung wird geladen …</div>
+    <div class="whelp">Gehen: <b>W A S D</b> oder <b>Pfeiltasten</b> · Umsehen: <b>ziehen</b> · Schneller: <b>Shift</b><br>Auf dem Handy: links den Kreis schieben, rechts wischen.</div>
+    <div class="wgo"><button data-go="0,31,0">Eingang</button><button data-go="0,13,0">Im Pfostenfeld</button><button data-go="0,2.5,0">Mitte</button><button data-go="0,95,0">Vom Museumsweg</button></div>
+    <div class="joy" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="wrap note" id="scale">Massstab 1 : 50 – in AR etwa 85 cm breit. Mit zwei Fingern lässt es sich grösser oder kleiner ziehen.</div>
+</section>
+
+<style>
+.qr{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:start;padding:36px 0}
+@media(max-width:640px){.qr{grid-template-columns:minmax(0,1fr)}}
+#qrbox{background:#fff;padding:14px;border-radius:8px;width:max-content;max-width:100%}
+#qrbox img,#qrbox canvas{display:block;width:220px;height:220px;image-rendering:pixelated}
+h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:10px}
+ol{padding-left:1.2em;margin:0 0 14px}
+li{margin:4px 0}
+label{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 260px;min-height:44px;font-size:16px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:#0f0e0d;color:var(--ink)}
+.row button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.small{font-size:13px;color:var(--mute)}
+</style>
+<section class="wrap qr" id="ar">
+  <div id="qrbox" aria-label="QR-Code zu dieser Seite"></div>
+  <div>
+    <h2>QR-Code scannen, Denkmal in AR ansehen</h2>
+    <ol>
+      <li>QR-Code mit der Handy-Kamera scannen.</li>
+      <li>Auf der Seite <b>«In AR auf den Tisch stellen»</b> tippen.</li>
+      <li>Handy langsam über eine Tischplatte oder den Boden bewegen, bis das Denkmal erscheint.</li>
+    </ol>
+    <p class="small">Funktioniert auf iPhone/iPad (AR Quick Look) und Android mit Google-Play-Diensten für AR. Die Seite ist öffentlich und braucht keine Anmeldung.</p>
+    <label for="url">Adresse im QR-Code</label>
+    <div class="row"><input id="url" type="url" inputmode="url" autocomplete="off"><button id="mk" type="button">QR-Code erneuern</button></div>
+  </div>
+</section>
+
+<style>
+.parts{border-top:1px solid var(--line);padding:32px 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+.grid div{border-top:2px solid var(--line);padding-top:12px}
+.grid b{display:block;font-family:"Noto Serif",serif;font-size:19px;margin-bottom:4px}
+.grid p{margin:0;color:var(--mute)}
+</style>
+<section class="wrap parts">
+  <h2>Was das Modell zeigt</h2>
+  <div class="grid" id="parts"></div>
+  <p class="small" style="margin-top:26px">Der Standort ist schematisch dargestellt: Lage und Grösse von Museum, Ruinen und Umgebung sind vereinfacht. Entwurf für den Geschichtsunterricht, Aufgabe 4 «Ein Denkmal für die Opfer gestalten».</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+{
+const PAGE_URL = "https://liviowin.github.io/denkmal-731/";
+const S = 1 / 50;
+const views = {
+  denkmal: { src: "denkmal.glb", orbit: "35deg 62deg auto", ar: true, scale: true,
+    hs: [["Pfostenfeld: über 3000 Namen", -10, 2.4, 10], ["Zellenbauten 7 und 8", 0, -0.2, -4.1],
+         ["Wasserbecken (gefriert im Winter)", 0, -1.4, 0.8], ["Leerer Sockel für die Entschuldigung", 3.9, -0.3, 3.9],
+         ["Inschrift in sechs Sprachen", 0, 3.3, 24]].map(([t, x, y, z]) => [t, x * S, y * S, z * S]) },
+  standort: { src: "ort.glb", orbit: "25deg 55deg auto", ar: false, scale: false,
+    hs: [["Neues Denkmal", 0, 5, 0], ["Museum (seit 2015)", -100, 13, 62], ["Erhaltenes Hauptgebäude", 80, 20, 78],
+         ["Fundamente des quadratischen Baus", 0, 3, -120], ["Ruine des Kesselhauses", 130, 32, -59], ["Xinjiang-Strasse", -150, 1, 120]] }
+};
+const parts = [
+  ["Pfostenfeld", "3168 verkohlte Holzpfosten, 2,2 m hoch. Jeder trägt eine Bronzetafel mit einem Namen – oder «Name noch unbekannt»."],
+  ["Absinkender Boden", "Das Feld sinkt zur Mitte um 1,5 m ab. Die Pfosten wirken immer höher, man fühlt sich umzingelt."],
+  ["Zellenbauten 7 und 8", "Zwei schwarze Steinblöcke erinnern an die Gefängnisbauten, in denen ständig 200 bis 300 Menschen eingesperrt waren."],
+  ["Wasserbecken", "Im Winter gefriert es zu Eis – ein Hinweis auf die Erfrierungsversuche."],
+  ["Leerer Sockel", "Reserviert für eine offizielle Entschuldigung der japanischen Regierung, die bis heute fehlt."],
+  ["Inschrift", "«Sie nannten sie Holz. Sie waren Menschen.» auf Deutsch, Chinesisch, Japanisch, Koreanisch, Russisch und Englisch."]
+];
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+document.getElementById("parts").innerHTML = parts.map(([b, p]) => `<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join("");
+
+const mv = document.getElementById("mv");
+const load = document.getElementById("load");
+mv.addEventListener("load", () => { load.style.display = "none"; });
+mv.addEventListener("progress", e => { if (e.detail.totalProgress < 1) { load.style.display = ""; load.textContent = "Modell wird geladen … " + Math.round(e.detail.totalProgress * 100) + " %"; } });
+
+let walkLoading = null;
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+function showWalk() {
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.id === "t-gehen");
+  mv.hidden = true; load.style.display = "none";
+  const w = document.getElementById("walk"); w.hidden = false;
+  document.getElementById("scale").textContent = "Begehung in Originalgrösse: Augenhöhe 1,65 m. Die Wege zwischen den Pfosten sind 43 cm breit.";
+  const st = document.getElementById("wstat");
+  walkLoading = walkLoading || (async () => {
+    await loadScript("https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js");
+    await loadScript("walk.js");
+  })();
+  walkLoading.then(() => window.startWalk(w, "ort.glb", t => { st.textContent = t; }))
+    .catch(() => { st.textContent = "Die Begehung konnte nicht geladen werden."; walkLoading = null; });
+}
+function show(name) {
+  if (name === "gehen") return showWalk();
+  mv.hidden = false; document.getElementById("walk").hidden = true;
+  const v = views[name];
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.id === "t-" + name);
+  mv.querySelectorAll(".hs").forEach(h => h.remove());
+  mv.setAttribute("src", v.src);
+  mv.setAttribute("camera-orbit", v.orbit);
+  if (v.ar) mv.setAttribute("ar", ""); else mv.removeAttribute("ar");
+  mv.querySelector(".arbtn").style.display = v.ar ? "" : "none";
+  document.getElementById("scale").textContent = v.scale
+    ? "Massstab 1 : 50 – in AR etwa 85 cm breit. Mit zwei Fingern lässt es sich grösser oder kleiner ziehen."
+    : "Standort in Pingfang (schematisch, nicht massstabsgetreu). AR gibt es für das Denkmal selbst.";
+  v.hs.forEach(([t, x, y, z], i) => {
+    const b = document.createElement("button");
+    b.className = "hs"; b.slot = "hotspot-" + i; b.textContent = t; b.tabIndex = -1;
+    b.dataset.position = `${x} ${y} ${z}`; b.dataset.normal = "0 1 0"; b.dataset.visibilityAttribute = "visible";
+    mv.appendChild(b);
+  });
+}
+document.getElementById("t-denkmal").addEventListener("click", () => { show("denkmal"); if (location.hash !== "#denkmal") location.hash = "denkmal"; });
+document.getElementById("t-standort").addEventListener("click", () => { show("standort"); location.hash = "standort"; });
+document.getElementById("t-gehen").addEventListener("click", () => { show("gehen"); location.hash = "gehen"; });
+const route = () => { const h = location.hash.slice(1); show(h === "standort" || h === "gehen" ? h : "denkmal"); if (h === "ar") document.getElementById("ar").scrollIntoView(); };
+addEventListener("hashchange", route); route();
+
+// QR code
+const input = document.getElementById("url");
+input.value = PAGE_URL.startsWith("http") ? PAGE_URL : location.href.split("#")[0];
+function makeQR() {
+  const box = document.getElementById("qrbox"); box.textContent = "";
+  if (typeof QRCode === "undefined") { box.textContent = "QR-Bibliothek nicht geladen"; return; }
+  new QRCode(box, { text: input.value.trim(), width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+}
+document.getElementById("mk").addEventListener("click", makeQR);
+input.addEventListener("keydown", e => { if (e.key === "Enter") makeQR(); });
+if (document.readyState === "complete") makeQR(); else addEventListener("load", makeQR);
+}
+</script>
+</body>
+</html>
