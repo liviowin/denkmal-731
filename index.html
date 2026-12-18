@@ -178,7 +178,7 @@ function show(name) {
   mv.querySelector(".arbtn").style.display = v.ar ? "" : "none";
   document.getElementById("scale").textContent = v.scale
     ? "Massstab 1 : 50 – in AR etwa 85 cm breit, mit zwei Fingern skalierbar."
-    : "Umgebung als Gipsmodell, schematisch und vereinfacht. Farbig ist nur das Denkmal.";
+    : "Standort in Pingfang (schematisch, nicht massstabsgetreu). AR gibt es für das Denkmal selbst.";
   v.hs.forEach(([t, x, y, z], i) => {
     const b = document.createElement("button");
     b.className = "hs"; b.slot = "hotspot-" + i; b.textContent = t; b.tabIndex = -1;
